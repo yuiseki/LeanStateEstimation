@@ -1,0 +1,15 @@
+name = "lean-state-estimation"
+version = "0.1.0"
+defaultTargets = ["LeanStateEstimation", "Goal"]
+allowNonModules = true
+
+[[lean_lib]]
+name = "LeanStateEstimation"
+
+[[lean_lib]]
+name = "Goal"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
