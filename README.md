@@ -3,9 +3,11 @@
 A foundation in Lean 4 for inference about hidden states: what an observation
 determines, Bayesian inversion, filtering as measurable kernels, optimal
 squared-error estimation in `L²`, and the Kalman filter with late, refused and
-missing observations. It is not tied to a sensor or a robot. General Bayesian
+missing observations, and the errors of inertial navigation. It is not tied to a sensor or a robot. General Bayesian
 statistics and Gaussian conditioning come from
-[LeanBayesianStatistics](https://github.com/yuiseki/LeanBayesianStatistics);
+[LeanBayesianStatistics](https://github.com/yuiseki/LeanBayesianStatistics),
+rigid body mechanics from
+[LeanRigidBodyDynamics](https://github.com/yuiseki/LeanRigidBodyDynamics);
 states that change over time are the subject here.
 
 Status: all 21 v0 targets of `Goal.lean` are proved in
@@ -34,6 +36,14 @@ import graph as a whole is not sorry-free.
 | `Kalman/Outage.lean` | the covariance after `n` steps without observations in closed form: the position variance grows with the cube of the time |
 | `Observability.lean` | which linear quantities the outputs of `x' = A x`, `y = C x` determine; observing longer than the dimension adds nothing |
 | `Calibration.lean` | scale, heading and constant bias of a velocity sensor are determined iff the velocity takes two different values; mounting angles of a camera on a level vehicle, and gimbal lock |
+
+### Added in 0.3: inertial navigation
+
+| File | What it says |
+|---|---|
+| `Inertial/Navigation.lean` | an accelerometer reads the applied force over the mass, not gravity; the attitude error obeys `E' = E [R βg]×` exactly, whatever the motion, and is constant without a gyroscope bias; at constant velocity a tilt moves the position with `t²`, an error of the heading not at all, and in the linearised errors a gyroscope bias with `t³` |
+| `Inertial/Observability.lean` | at constant velocity and attitude, positions do not tell a tilt from a horizontal accelerometer bias, nor show the heading or the gyroscope bias about the vertical (`position_unobservable_iff`); positions with attitudes show everything (`pose_observable`); accelerating in two directions, or turning about the vertical while hovering, separates tilt and accelerometer bias |
+| `Inertial/Preintegration.lean` | the readings between two images can be summed once for every initial state, exactly; an accelerometer bias enters the sums linearly |
 
 ## Scope and hypotheses
 
@@ -75,6 +85,14 @@ import graph as a whole is not sorry-free.
 - `Kalman/Delay.lean` treats one late observation with no other observation in
   between. With others in between, replay is `Model` itself, run from the time
   of the late one.
+- `Inertial/Observability.lean` is about the linearised errors. `t³` for the
+  gyroscope bias is a statement about them as well; the equations of
+  `attitude_error_deriv`, `acceleration_error` and `tilt_drift` are exact.
+- The sensors have constant biases and no scale errors; the rotation of the
+  earth is left out. Noise is the subject of `Kalman/`; its covariance through
+  the navigation equations is not derived.
+- `preintegration` is exact for the discrete steps. How far these are from
+  continuous time is not stated.
 - Not included: infinite trajectories, smoothing, convergence and stability of
   filters, nonlinear observability.
 

@@ -1,5 +1,5 @@
 name = "lean-state-estimation"
-version = "0.2.0"
+version = "0.3.0"
 defaultTargets = ["LeanStateEstimation", "Goal"]
 allowNonModules = true
 
@@ -18,3 +18,8 @@ rev = "v4.35.0"
 name = "lean-bayesian-statistics"
 git = "https://github.com/yuiseki/LeanBayesianStatistics.git"
 rev = "fae07fac4b256621b2b25fd408dff4bbcad6d696"
+
+[[require]]
+name = "lean-rigid-body-dynamics"
+git = "https://github.com/yuiseki/LeanRigidBodyDynamics.git"
+rev = "6217b0caf0883e0430f7ce19086f943f79244c95"

@@ -9,3 +9,6 @@ import LeanStateEstimation.Kalman.Filter
 import LeanStateEstimation.Kalman.Gate
 import LeanStateEstimation.Kalman.Delay
 import LeanStateEstimation.Kalman.Outage
+import LeanStateEstimation.Inertial.Navigation
+import LeanStateEstimation.Inertial.Observability
+import LeanStateEstimation.Inertial.Preintegration
