@@ -45,6 +45,13 @@ import graph as a whole is not sorry-free.
 | `Inertial/Observability.lean` | at constant velocity and attitude, positions do not tell a tilt from a horizontal accelerometer bias, nor show the heading or the gyroscope bias about the vertical (`position_unobservable_iff`); positions with attitudes show everything (`pose_observable`); accelerating in two directions, or turning about the vertical while hovering, separates tilt and accelerometer bias |
 | `Inertial/Preintegration.lean` | the readings between two images can be summed once for every initial state, exactly; an accelerometer bias enters the sums linearly |
 
+### Added in 0.4
+
+| File | What it says |
+|---|---|
+| `MapOffset.lean` | a landmark wrongly placed in the map against an own error: without the heading exactly the turns about the landmark are left (`ambiguous_iff`); several views with known turns determine everything iff the vehicle has moved (`offset_determined_iff_of_views`); a heading wrong by `ε` puts the offset wrong by `2 abs(sin(ε/2)) d` (`offset_error_eq`); what a second heading is worth |
+| `Kalman/Recovery.lean` | a filter that inflates its covariance after each refusal accepts again after at most `⌈log_k ((B²/γ - ρ)/λ)⌉` refusals (`accepted_within`); the error left then does not depend on how wrong it was (`residual_mahal_le`, `residual_le`); the test cannot tell a repeated wrong observation from a right one (`accepted_iff`), and when it refuses a whole run (`never_accepted`) |
+
 ## Scope and hypotheses
 
 - Deterministic part. `Determines h g`: `g` is constant on the fibers of `h`.
@@ -93,6 +100,8 @@ import graph as a whole is not sorry-free.
   the navigation equations is not derived.
 - `preintegration` is exact for the discrete steps. How far these are from
   continuous time is not stated.
+- `accepted_within` takes a bound `B` for all innovations; how the error of a
+  given system moves while observations are refused is not part of it.
 - Not included: infinite trajectories, smoothing, convergence and stability of
   filters, nonlinear observability.
 
