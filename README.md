@@ -1,9 +1,12 @@
 # LeanStateEstimation
 
-A foundation in Lean 4 for inference about hidden states, with Mathlib only:
-what an observation determines, Bayesian inversion, one step of a
-history-dependent filter as a measurable kernel, and optimal squared-error
-estimation in `L²`. It is not tied to a sensor, a robot or an algorithm.
+A foundation in Lean 4 for inference about hidden states: what an observation
+determines, Bayesian inversion, filtering as measurable kernels, optimal
+squared-error estimation in `L²`, and the Kalman filter with late, refused and
+missing observations. It is not tied to a sensor or a robot. General Bayesian
+statistics and Gaussian conditioning come from
+[LeanBayesianStatistics](https://github.com/yuiseki/LeanBayesianStatistics);
+states that change over time are the subject here.
 
 Status: all 21 v0 targets of `Goal.lean` are proved in
 `StateEstimation.Proved`. Each proved statement is `type_of%` of its frozen
@@ -19,6 +22,18 @@ import graph as a whole is not sorry-free.
 | `LeanStateEstimation/Bayesian.lean` | `posterior_of_leftInverse`, `posterior_atom` |
 | `LeanStateEstimation/Filtering.lean` | `stepJoint_apply`, `stepJoint_fst`, `filterStep_disintegrates`, `filterStep_ae_posterior`, `filterStep_joint_law`, `filterStep_average` |
 | `LeanStateEstimation/Optimality.lean` | `squaredRisk_decomposition`, `estimate_optimal`, `estimate_unique`, `information_gain_identity`, `zero_risk_iff_measurable` |
+
+### Added in 0.2
+
+| File | What it says |
+|---|---|
+| `Kalman/Covariance.lean` | Joseph's form is a covariance for every gain; the Kalman gain is optimal in the order of matrices and never increases the covariance; `P - K H P` with another gain can fail; inflating coordinates and fixing some of them is safe, lowering a variance alone is not |
+| `Kalman/Filter.lean` | `Model.joint_eq`, `Model.condKernel_ae_eq`: for a linear Gaussian model that may change at every step, `N(mean, cov)` of the Kalman recursion **is** the conditional law of the state given all observations so far, also with singular covariances |
+| `Kalman/Gate.lean` | the statistic `rᵀ S⁻¹ r` decreases in `S`, has mean `card κ` for the right `S`, and refuses a correct observation with probability at most `card κ / γ` |
+| `Kalman/Delay.lean` | the exact conditional law after a late observation, and that it is replay; carrying the state back is exact without process noise and can be overconfident with it; what leaving the position–velocity correlation out of the gate costs |
+| `Kalman/Outage.lean` | the covariance after `n` steps without observations in closed form: the position variance grows with the cube of the time |
+| `Observability.lean` | which linear quantities the outputs of `x' = A x`, `y = C x` determine; observing longer than the dimension adds nothing |
+| `Calibration.lean` | scale, heading and constant bias of a velocity sensor are determined iff the velocity takes two different values; mounting angles of a camera on a level vehicle, and gimbal lock |
 
 ## Scope and hypotheses
 
@@ -51,8 +66,17 @@ import graph as a whole is not sorry-free.
   and it is not a statement about each individual observation.
 - Regression. Observing the first coordinate of `ℝ × ℝ` recovers it and does
   not determine the second; observing both recovers the state.
-- Not included: Kalman recursion, Gaussian conditioning, linear
-  observability, infinite trajectories, smoothing, convergence of filters.
+- The Kalman filter is exact for the linear Gaussian model with known
+  matrices. Nothing is claimed about its use on a linearised nonlinear model
+  (extended Kalman filter), nor about the law after observations have been
+  refused by a gate, which is no longer Gaussian.
+- `gate_false_refusal_le` uses second moments only and is far from sharp for
+  Gaussian errors. The chi-squared law of the statistic is not proved.
+- `Kalman/Delay.lean` treats one late observation with no other observation in
+  between. With others in between, replay is `Model` itself, run from the time
+  of the late one.
+- Not included: infinite trajectories, smoothing, convergence and stability of
+  filters, nonlinear observability.
 
 ## Build and audit
 
@@ -61,6 +85,9 @@ Lean v4.35.0, Mathlib v4.35.0 (`56a005855ea17e0b0958f73ec801ae140b0a1679`).
     lake exe cache get
     lake build
     lake env lean scripts/Axioms.lean
+
+The audit prints the axioms of the 21 v0 theorems and fails if anything else
+outside `Goal.lean` depends on more than the three standard axioms.
 
 `lake build` reports only the 21 `sorry` warnings of `Goal.lean`. Measured on
 2026-12-06 with the Mathlib cache in place: each proof file builds in under

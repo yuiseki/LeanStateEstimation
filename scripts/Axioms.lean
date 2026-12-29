@@ -25,3 +25,22 @@ import LeanStateEstimation
 #print axioms StateEstimation.Proved.zero_risk_iff_measurable
 #print axioms StateEstimation.Proved.product_observation
 #print axioms StateEstimation.Proved.product_full_observation
+
+/-! Everything added since v0, without listing it: every declaration of the namespace
+`StateEstimation` outside the frozen `StateEstimation.Goal` must depend on the standard axioms
+only. A violation is an error. -/
+
+open Lean Elab Command in
+run_cmd liftTermElabM do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let env ← getEnv
+  let names := env.constants.fold (init := #[]) fun acc n _ =>
+    if (`StateEstimation).isPrefixOf n && !(`StateEstimation.Goal).isPrefixOf n then acc.push n
+    else acc
+  if names.size < 100 then
+    throwError "only {names.size} declarations found: the audit is not looking at the library"
+  for n in names do
+    for a in ← collectAxioms n do
+      unless allowed.contains a do
+        logError m!"{n} depends on the axiom {a}"
+  logInfo m!"{names.size} declarations checked"

@@ -1,5 +1,5 @@
 name = "lean-state-estimation"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["LeanStateEstimation", "Goal"]
 allowNonModules = true
 
@@ -13,3 +13,8 @@ name = "Goal"
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
+
+[[require]]
+name = "lean-bayesian-statistics"
+git = "https://github.com/yuiseki/LeanBayesianStatistics.git"
+rev = "fae07fac4b256621b2b25fd408dff4bbcad6d696"
