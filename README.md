@@ -52,6 +52,19 @@ import graph as a whole is not sorry-free.
 | `MapOffset.lean` | a landmark wrongly placed in the map against an own error: without the heading exactly the turns about the landmark are left (`ambiguous_iff`); several views with known turns determine everything iff the vehicle has moved (`offset_determined_iff_of_views`); a heading wrong by `ε` puts the offset wrong by `2 abs(sin(ε/2)) d` (`offset_error_eq`); what a second heading is worth |
 | `Kalman/Recovery.lean` | a filter that inflates its covariance after each refusal accepts again after at most `⌈log_k ((B²/γ - ρ)/λ)⌉` refusals (`accepted_within`); the error left then does not depend on how wrong it was (`residual_mahal_le`, `residual_le`); the test cannot tell a repeated wrong observation from a right one (`accepted_iff`), and when it refuses a whole run (`never_accepted`) |
 
+### Added in 0.5: an audit of a real filter
+
+[docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) compares these with the code of a small drone, with inputs that
+reproduce the effects.
+
+| File | What it says |
+|---|---|
+| `Kalman/Sequential.lean` | one observation after the other is all at once, if the innovations are computed anew; with stale ones, or with refusals, the order matters and there is no bound |
+| `Kalman/Reuse.lean` | the same information used again: the claimed variance goes to zero, the actual one to that of the common error |
+| `Kalman/Retrodiction.lean` | a residual from one model and a gain from another; late observations with and without the covariance between then and now; errors of time and heading |
+| `Kalman/Consistency.lean` | a positive definite covariance can be too small; iterating, clipping, agreement |
+| `HeightFloor.lean` | what range sensor and accelerometer leave open between vehicle and floor; no detector of a changing floor is always right |
+
 ## Scope and hypotheses
 
 - Deterministic part. `Determines h g`: `g` is constant on the fibers of `h`.
