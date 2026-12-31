@@ -65,6 +65,15 @@ reproduce the effects.
 | `Kalman/Consistency.lean` | a positive definite covariance can be too small; iterating, clipping, agreement |
 | `HeightFloor.lean` | what range sensor and accelerometer leave open between vehicle and floor; no detector of a changing floor is always right |
 
+### Added in 0.6: when an estimate may be trusted again
+
+| File | What it says |
+|---|---|
+| `Kalman/Once.lean` | remembering which observations were used makes repetitions harmless (`useOnce_idempotent`, `foldl_useOnce`); remembering only the latest time does so too, but refuses every late observation (`newest_refused_iff`); used once the claimed variance is right, used twice it never is (`once_honest`, `twice_not_honest`) |
+| `Kalman/Streak.lean` | resetting after `n` observations that agree: a wrong reset needs all of them to be wrong (`wrong_reset_subset`), repetitions add nothing (`streak_repeated`), and with a common cause no length brings the risk below the probability of that cause (`exists_length_iff`) |
+| `HeightAids.lean` | what tells a climb from a sinking floor: heights from elsewhere at three times, or two with a known bias, and no fewer (`heights_determine_iff`, `heights_determine_of_bias_iff`); a floor known to be level (`level_floor_leaves`) |
+| `Rounding.lean` | from real numbers to rounded ones: a recursion that shrinks errors keeps those of rounding bounded (`rounded_recursion`), a comparison needs a margin of the error (`guard_sound`, `guard_sharp`), and `(1 - K) P` can become negative by rounding where `P T / (P + T)` cannot. Overflow and subnormal numbers are excluded by assumption |
+
 ## Scope and hypotheses
 
 - Deterministic part. `Determines h g`: `g` is constant on the fibers of `h`.

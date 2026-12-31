@@ -19,3 +19,7 @@ import LeanStateEstimation.Kalman.Sequential
 import LeanStateEstimation.Kalman.Reuse
 import LeanStateEstimation.Kalman.Retrodiction
 import LeanStateEstimation.Kalman.Consistency
+import LeanStateEstimation.Kalman.Once
+import LeanStateEstimation.Kalman.Streak
+import LeanStateEstimation.HeightAids
+import LeanStateEstimation.Rounding
